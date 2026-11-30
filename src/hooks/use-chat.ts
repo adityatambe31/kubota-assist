@@ -5,20 +5,19 @@ import {
   type StateStorage,
 } from "zustand/middleware";
 
-export type ChatMessage = {
+import type { ChatReply } from "@/lib/types";
+
+export type ChatMessage = Omit<ChatReply, "message"> & {
   role: "bot" | "user";
   content: string;
-  solutions?: Array<{
-    title: string;
-    solution: string[];
-    category?: string;
-  }>;
 };
 
 interface ChatState {
   messages: ChatMessage[];
   lastActivity: number;
   isInitialized: boolean;
+  isSending: boolean;
+  setSending: (isSending: boolean) => void;
   setMessages: (messages: ChatMessage[]) => void;
   addMessage: (message: ChatMessage) => void;
   initialize: () => void;
@@ -50,6 +49,8 @@ export const useChat = create<ChatState>()(
       messages: [],
       lastActivity: Date.now(),
       isInitialized: false,
+      isSending: false,
+      setSending: (isSending) => set({ isSending }),
       setMessages: (messages) => set({ messages }),
       addMessage: (message) =>
         set((state) => ({
@@ -81,6 +82,11 @@ export const useChat = create<ChatState>()(
     }),
     {
       name: "chat-storage",
+      partialize: ({ messages, lastActivity, isInitialized }) => ({
+        messages,
+        lastActivity,
+        isInitialized,
+      }),
       storage: createJSONStorage(() => storage),
     }
   )

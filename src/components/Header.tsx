@@ -1,8 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Menu, Search, Bell } from "lucide-react";
 
 export const Header = () => {
   return (
@@ -11,13 +9,6 @@ export const Header = () => {
         <div className="flex justify-between items-center h-16">
           {/* Left section - Logo and Title */}
           <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden text-white"
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
             <div className="flex items-center gap-3">
               <Image
                 src="/logo.jpg"
@@ -29,12 +20,15 @@ export const Header = () => {
               />
               <div className="flex flex-col">
                 <span className="text-xl font-bold text-white leading-tight">
-                  Asset Management
+                  IT Support
                 </span>
                 <span className="text-sm text-orange-100">Kubota Portal</span>
               </div>
             </div>
           </div>
+          <Link href="/ticket" className="text-sm font-medium text-white hover:underline">
+            Support ticket
+          </Link>
         </div>
       </div>
     </header>

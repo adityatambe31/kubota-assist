@@ -1,83 +1,39 @@
-import mongoose from "mongoose";
-import dotenv from "dotenv";
-import { ITIssue } from "./models/ITIssue";
-import { TicketType } from "./types";
+import { MongoClient } from "mongodb";
+import type { SupportIssue } from "./types";
 
-// Load environment variables
-dotenv.config({ path: ".env.local" });
+export type StoredIssue = Omit<SupportIssue, "id"> & { _id: string };
 
-const MONGODB_URI = process.env.MONGODB_URI;
+let connection: Promise<MongoClient> | undefined;
 
-if (!MONGODB_URI) {
-  throw new Error("Please add your MongoDB URI to .env.local");
+export async function getHandbookCollection() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("Set MONGODB_URI to connect to MongoDB.");
+
+  if (!connection) {
+    const client = new MongoClient(uri, {
+      serverSelectionTimeoutMS: 4000,
+      maxPoolSize: 10,
+    });
+    connection = client.connect().catch(async (error) => {
+      connection = undefined;
+      await client.close();
+      throw error;
+    });
+  }
+
+  const client = await connection;
+  return client.db(process.env.MONGODB_DB || "kubota_it_support")
+    .collection<StoredIssue>("support_handbook");
 }
 
-export const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(MONGODB_URI);
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
-    process.exit(1);
-  }
-};
-
-export async function findSolutionsByCategory(category: string) {
-  try {
-    const solutions = await ITIssue.find({ category })
-      .select({
-        title: 1,
-        solution: 1,
-        category: 1,
-      })
-      .limit(3)
-      .lean();
-
-    return solutions.map((solution: any) => ({
-      title: solution.title,
-      solution: Array.isArray(solution.solution)
-        ? solution.solution
-        : [solution.solution],
-      category: solution.category,
-    }));
-  } catch (error) {
-    console.error("Error finding solutions by category:", error);
-    return [];
-  }
+export async function closeHandbookConnection() {
+  const current = connection;
+  connection = undefined;
+  if (current) await (await current).close();
 }
 
-export async function searchSolutions(query: string, category?: TicketType) {
-  try {
-    // Build the search query
-    const searchQuery = category
-      ? {
-          $and: [{ $text: { $search: query } }, { category }],
-        }
-      : { $text: { $search: query } };
-
-    // Execute search with text score sorting
-    const solutions = await ITIssue.find(searchQuery)
-      .select({
-        title: 1,
-        solution: 1,
-        category: 1,
-        score: { $meta: "textScore" },
-      })
-      .sort({ score: { $meta: "textScore" } })
-      .limit(3)
-      .lean();
-
-    // Transform the solutions into a consistent format
-    return solutions.map((solution: any) => ({
-      id: solution._id.toString(),
-      title: solution.title,
-      solution: Array.isArray(solution.solution)
-        ? solution.solution
-        : [solution.solution],
-      category: solution.category,
-    }));
-  } catch (error) {
-    console.error("Error searching solutions:", error);
-    return [];
-  }
+export async function findHandbookIssues(ids: string[]): Promise<SupportIssue[]> {
+  const collection = await getHandbookCollection();
+  const records = await collection.find({ _id: { $in: ids } }, { maxTimeMS: 3000 }).toArray();
+  return records.map(({ _id, ...record }) => ({ ...record, id: _id }));
 }

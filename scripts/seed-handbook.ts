@@ -12,10 +12,7 @@ if (!MONGODB_URI) {
 async function seedHandbook() {
   const client = await MongoClient.connect(MONGODB_URI as string);
   const db = client.db("kubota_it_support");
-  const collection = db.collection("handbook");
-
-  // Clear existing data
-  await collection.deleteMany({});
+  const collection = db.collection<{ _id: ObjectId | string }>("handbook");
 
   // Seed data
   const entries = [
@@ -61,10 +58,21 @@ async function seedHandbook() {
     },
   ];
 
-  await collection.insertMany(entries);
-  console.log("Handbook data seeded successfully!");
-
-  await client.close();
+  try {
+    await collection.bulkWrite(entries.map((entry) => ({
+      updateOne: {
+        filter: { _id: entry._id },
+        update: { $setOnInsert: entry },
+        upsert: true,
+      },
+    })));
+    console.log("Handbook samples seeded successfully.");
+  } finally {
+    await client.close();
+  }
 }
 
-seedHandbook().catch(console.error);
+seedHandbook().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

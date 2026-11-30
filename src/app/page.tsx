@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChatBot } from "../components/Chatbot";
 import { Header } from "../components/Header";
 import { Card } from "@/components/ui/card";
@@ -13,11 +14,10 @@ export default function Home() {
       <div className="bg-orange-600 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-4">
-            Kubota IT Asset Management Portal
+            Kubota IT Support Portal
           </h1>
           <p className="text-xl text-orange-100 max-w-2xl">
-            Streamline your IT operations with our comprehensive asset
-            management, reporting, and support system.
+            Find troubleshooting steps for common IT issues or prepare a support request.
           </p>
         </div>
       </div>
@@ -37,9 +37,8 @@ export default function Home() {
                 intuitive management system.
               </p>
             </div>
-            <Button className="w-full group" variant="outline">
-              Manage Assets
-              <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            <Button className="w-full" variant="outline" disabled>
+              Asset management unavailable
             </Button>
           </Card>
 
@@ -55,9 +54,8 @@ export default function Home() {
                 and usage patterns.
               </p>
             </div>
-            <Button className="w-full group" variant="outline">
-              View Reports
-              <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            <Button className="w-full" variant="outline" disabled>
+              Inventory reports unavailable
             </Button>
           </Card>
 
@@ -71,16 +69,17 @@ export default function Home() {
                 </div>
               </div>
               <h2 className="text-xl font-semibold mb-3">
-                AI Support Assistant
+                IT Support Assistant
               </h2>
               <p className="text-gray-600 mb-6 min-h-[4rem]">
-                Get instant answers to common IT queries through our AI chatbot.
-                Seamlessly escalates complex issues to our support team.
+                Search the IT handbook for help with common issues. Prepare a support request if you need more help.
               </p>
             </div>
-            <Button className="w-full group" variant="outline">
-              Chat Now
-              <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            <Button className="w-full group" variant="outline" asChild>
+              <Link href="/chat">
+                Chat Now
+                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </Button>
           </Card>
         </div>

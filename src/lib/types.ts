@@ -9,12 +9,47 @@ export interface ITIssue {
 }
 
 export enum TicketType {
-  LOGIN_ISSUES = "login_issues",
-  NEW_REQUEST = "new_request",
-  INCIDENT = "incident",
-  KDASH_ACCESS = "kdash_access",
-  EXTERNAL_ACCESS = "external_access",
-  VPN_REQUEST = "vpn_request",
+  LOGIN_ISSUES = "Login / Password Reset Issues",
+  HARDWARE_SOFTWARE = "New Laptop / Hardware / Software Requests",
+  VPN_ACCESS = "VPN / Remote Access Issues",
+  APPLICATION = "Application Issues",
+  EMAIL = "Email / Outlook Problems",
+  PRINTER = "Printer / Peripheral Issues",
+  TEAMS = "Microsoft Teams / Phone Issues",
+  SYSTEM = "Windows Updates / System Performance",
+  NETWORK = "Wi-Fi / Network / Shared Drives",
+  SECURITY = "Security / Suspicious Activity",
+}
+
+export interface TroubleshootingProgress {
+  issueId: string;
+  step: number;
+}
+
+export interface HandbookApproach {
+  title: string;
+  solution: string[];
+  check: string;
+}
+
+export interface SupportIssue {
+  id: string;
+  title: string;
+  category: TicketType;
+  keywords: string[];
+  approaches: HandbookApproach[];
+}
+
+export interface ChatReply {
+  message: string;
+  solutions?: HandbookEntry[];
+  options?: string[];
+  suggestTicket?: boolean;
+  followUp?: string;
+  progress?: TroubleshootingProgress;
+  status?: "resolved" | "escalate" | "out_of_scope";
+  source?: "mongodb" | "bundled";
+  ticketSubject?: string;
 }
 
 export interface ChatMessage {
